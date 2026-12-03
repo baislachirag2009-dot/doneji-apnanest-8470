@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Gift code redemption report{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Gift code redemption report</h1>
+{# part:gift_code_redemption_report #}
+<h1 class="mb-3">Gift code redemption report</h1>
+{% if rows %}
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-striped mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Month</th>
+          <th>Successful redemptions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.code }}</td>
+          <td>{{ r.month }}</td>
+          <td>{{ r.redemptions }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">No gift codes yet.</p>
+{% endif %}
+{# endpart:gift_code_redemption_report #}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Membership History{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Membership History</h1>
+    <p class="dj-intro">Every plan you have requested and held, with dates.</p>
+  </div>
+</header>
+
+
+
+<div class="dj-table">
+<table class="table table-hover align-middle">
+  <thead><tr><th>Plan</th><th>Status</th><th>Requested on</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ (r.plan or '') | replace('_', ' ') | capitalize }}</td>
+      <td>{{ (r.status or '') | replace('_', ' ') | capitalize }}</td>
+      <td>{% set _d = r.requested_on %}{% if _d is none %}{% elif _d.strftime is defined %}{{ _d.strftime('%d %b %Y') }}{% elif (_d | string) | length >= 10 and (_d | string)[4:5] == '-' %}{% set _s = _d | string %}{{ _s[8:10] }} {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(_s[5:7] | int) - 1] }} {{ _s[0:4] }}{% else %}{{ _d }}{% endif %}</td>
+
+
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="text-muted">No membership yet, pick a plan</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

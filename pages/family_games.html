@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Family Games{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Family Games</h1>
+    <p class="dj-intro">Play together and keep the scores on the board.</p>
+  </div>
+</header>
+
+{% if user and user.role in ['family_member'] %}
+<details class="dj-add">
+<summary class="btn btn-primary">Add game</summary>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/add_game" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <h2 class="h6">Add game</h2>
+  <label class="form-label" for="f_add_game_name">Game</label>
+  <input class="form-control mb-3" type="text" name="name" id="f_add_game_name" value="" required />
+  <label class="form-label" for="f_add_game_description">How to play</label>
+  <input class="form-control mb-3" type="text" name="description" id="f_add_game_description" value="" />
+  <button class="btn btn-primary">Add game</button>
+</form>
+{% endif %}
+</details>
+{% endif %}
+
+<div class="dj-cards">
+  {% for r in rows %}
+  <article class="card card-body dj-tile">
+    <div class="dj-tile-top">
+      <span class="dj-tile-icon"><svg class="dj-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg></span>
+      <div class="dj-tile-titles">
+        <h3 class="dj-tile-title">{{ '' if r.name is none else r.name }}</h3>
+        <p class="dj-tile-sub">{{ '' if r.description is none else r.description }}</p>
+      </div>
+    </div>
+    <div class="dj-actions">
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/save_score" class="d-inline-block me-1 mb-1">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <input type="hidden" name="game" value="{{ r.id }}" />
+  <label class="form-label" for="f_save_score_score_{{ r.id }}">Score</label>
+  <input class="form-control mb-3" type="number" step="1" name="score" id="f_save_score_score_{{ r.id }}" value="" min="0" max="1000" />
+  <button class="btn btn-sm btn-primary">Save score</button>
+</form>
+{% endif %}
+
+    </div>
+  </article>
+  {% else %}
+  <div class="dj-empty"><svg class="dj-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg><p>No games yet, add a family favourite</p></div>
+  {% endfor %}
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

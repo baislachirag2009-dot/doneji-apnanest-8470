@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Notifications</h1>
+    <p class="dj-intro">Your personal reminders and family notices.</p>
+  </div>
+</header>
+
+{% if user and user.role in ['family_member'] %}
+<details class="dj-add">
+<summary class="btn btn-primary">Add reminder</summary>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/add_reminder" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <h2 class="h6">Add reminder</h2>
+  <label class="form-label" for="f_add_reminder_message">Message</label>
+  <input class="form-control mb-3" type="text" name="message" id="f_add_reminder_message" value="" required />
+  <label class="form-label" for="f_add_reminder_kind">Kind</label>
+  <select class="form-select mb-3" name="kind" id="f_add_reminder_kind"><option value=""></option><option value="reminder">Reminder</option><option value="notice">Notice</option></select>
+  <label class="form-label" for="f_add_reminder_remind_on">Remind on</label>
+  <input class="form-control mb-3" type="date" name="remind_on" id="f_add_reminder_remind_on" value="" />
+  <label class="form-label" for="f_add_reminder_family">Family</label>
+  <select class="form-select mb-3" name="family" id="f_add_reminder_family" required><option value="">Choose a family</option>{% for c in choices.get('family', []) %}<option value="{{ c.id }}">{{ c.label }}</option>{% endfor %}</select>
+  <button class="btn btn-primary">Add reminder</button>
+</form>
+{% endif %}
+</details>
+{% endif %}
+
+<div class="dj-rows dj-timeline">
+  {% for r in rows %}
+  <article class="card card-body dj-tile">
+    <div class="dj-tile-top">
+      <span class="dj-tile-icon"><svg class="dj-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>
+      <div class="dj-tile-titles">
+        <h3 class="dj-tile-title">{{ '' if r.message is none else r.message }}</h3>
+      </div>
+    </div>
+    <dl class="dj-facts">
+      <div><dt>Kind</dt><dd>{{ (r.kind or '') | replace('_', ' ') | capitalize }}</dd></div>
+      <div><dt>Remind on</dt><dd>{% set _d = r.remind_on %}{% if _d is none %}{% elif _d.strftime is defined %}{{ _d.strftime('%d %b %Y') }}{% elif (_d | string) | length >= 10 and (_d | string)[4:5] == '-' %}{% set _s = _d | string %}{{ _s[8:10] }} {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(_s[5:7] | int) - 1] }} {{ _s[0:4] }}{% else %}{{ _d }}{% endif %}</dd></div>
+    </dl>
+
+  </article>
+  {% else %}
+  <div class="dj-empty"><svg class="dj-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><p>No notifications, you are all caught up</p></div>
+  {% endfor %}
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

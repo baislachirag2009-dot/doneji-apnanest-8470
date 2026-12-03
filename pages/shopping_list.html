@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Shopping List{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Shopping List</h1>
+    <p class="dj-intro">What the house needs, tick items off as you buy.</p>
+  </div>
+</header>
+{% if parent %}<p class="text-muted">For: {{ parent.name }}</p>{% endif %}
+{% if user and user.role in ['family_member'] %}
+<details class="dj-add">
+<summary class="btn btn-primary">Add item</summary>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/add_item" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" /><input type="hidden" name="family" value="{{ parent.id }}" />
+  <h2 class="h6">Add item</h2>
+  <label class="form-label" for="f_add_item_name">Item</label>
+  <input class="form-control mb-3" type="text" name="name" id="f_add_item_name" value="" required />
+  <label class="form-label" for="f_add_item_quantity">Quantity</label>
+  <input class="form-control mb-3" type="number" step="1" name="quantity" id="f_add_item_quantity" value="" min="1" />
+  <button class="btn btn-primary">Add item</button>
+</form>
+{% endif %}
+</details>
+{% endif %}
+
+<div class="dj-rows dj-compact">
+  {% for r in rows %}
+  <article class="card card-body dj-tile">
+    <div class="dj-tile-top">
+      <span class="dj-tile-icon"><svg class="dj-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span>
+      <div class="dj-tile-titles">
+        <h3 class="dj-tile-title">{{ '' if r.name is none else r.name }}</h3>
+      </div>
+    </div>
+    <dl class="dj-facts">
+      <div><dt>Quantity</dt><dd>{{ '' if r.quantity is none else r.quantity }}</dd></div>
+      <div><dt>Bought</dt><dd>{{ 'Yes' if r.bought else 'No' }}</dd></div>
+    </dl>
+
+  </article>
+  {% else %}
+  <div class="dj-empty"><svg class="dj-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><p>The list is empty, add what the house needs</p></div>
+  {% endfor %}
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Family Memories{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Family Memories</h1>
+    <p class="dj-intro">Photos and stories your family wants to keep forever.</p>
+  </div>
+</header>
+{% if parent %}<p class="text-muted">For: {{ parent.name }}</p>{% endif %}
+{% if user and user.role in ['family_member'] %}
+<details class="dj-add">
+<summary class="btn btn-primary">Add memory</summary>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/add_memory" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" /><input type="hidden" name="family" value="{{ parent.id }}" />
+  <h2 class="h6">Add memory</h2>
+  <label class="form-label" for="f_add_memory_title">Title</label>
+  <input class="form-control mb-3" type="text" name="title" id="f_add_memory_title" value="" required />
+  <label class="form-label" for="f_add_memory_story">Story</label>
+  <textarea class="form-control mb-3" name="story" id="f_add_memory_story" rows="3"></textarea>
+  <label class="form-label" for="f_add_memory_photo_pick">Photo</label>
+  <input class="form-control mb-1" type="file" accept="image/*" id="f_add_memory_photo_pick" data-photo-for="f_add_memory_photo" />
+  <input type="hidden" name="photo" id="f_add_memory_photo" value="" />
+  <p class="small text-muted mb-3">The photo is made smaller before it is saved.</p>
+  <button class="btn btn-primary">Add memory</button>
+</form>
+{% endif %}
+</details>
+{% endif %}
+
+<div class="dj-cards dj-gallery">
+  {% for r in rows %}
+  <article class="card card-body dj-tile">
+    <div class="dj-tile-top">
+      {% if r.photo and r.photo.startswith('data:image/') %}<span class="dj-tile-icon dj-has-photo"><img src="{{ r.photo }}" alt="" /></span>{% else %}<span class="dj-tile-icon"><svg class="dj-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg></span>{% endif %}
+      <div class="dj-tile-titles">
+        <h3 class="dj-tile-title">{{ '' if r.title is none else r.title }}</h3>
+        <p class="dj-tile-sub">{{ '' if r.story is none else r.story }}</p>
+      </div>
+    </div>
+
+  </article>
+  {% else %}
+  <div class="dj-empty"><svg class="dj-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg><p>No memories saved yet, add your first story</p></div>
+  {% endfor %}
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+<script>
+document.addEventListener('change', function (ev) {
+  var input = ev.target;
+  var to = input && input.getAttribute ? input.getAttribute('data-photo-for') : null;
+  var out = to ? document.getElementById(to) : null;
+  var file = input && input.files ? input.files[0] : null;
+  if (!out || !file) return;
+  // A file that is not a picture is said at once, not dropped on save (Sample Kitchen V6).
+  var say = document.getElementById(to + '_says');
+  if (!say) {
+    say = document.createElement('p');
+    say.id = to + '_says';
+    say.className = 'small text-danger mb-1';
+    say.setAttribute('role', 'alert');
+    input.insertAdjacentElement('afterend', say);
+  }
+  say.textContent = '';
+  var bad = function () {
+    out.value = '';
+    input.value = '';
+    say.textContent = 'That file is not a photo this app can read. Please pick a JPG or PNG picture.';
+  };
+  var reader = new FileReader();
+  reader.onerror = bad;
+  reader.onload = function () {
+    var img = new Image();
+    img.onerror = bad;
+    img.onload = function () {
+      var scale = Math.min(1, 800 / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      out.value = canvas.toDataURL('image/jpeg', 0.8);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+</script>
+{% endblock %}

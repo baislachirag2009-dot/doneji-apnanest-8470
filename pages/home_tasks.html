@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Home Tasks{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Home Tasks</h1>
+    <p class="dj-intro">Who is doing what at home, and by when.</p>
+  </div>
+</header>
+{% if parent %}<p class="text-muted">For: {{ parent.name }}</p>{% endif %}
+{% if user and user.role in ['family_member'] %}
+<details class="dj-add">
+<summary class="btn btn-primary">Add task</summary>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/add_task" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" /><input type="hidden" name="family" value="{{ parent.id }}" />
+  <h2 class="h6">Add task</h2>
+  <label class="form-label" for="f_add_task_title">Task</label>
+  <input class="form-control mb-3" type="text" name="title" id="f_add_task_title" value="" required />
+  <label class="form-label" for="f_add_task_due_on">Due on</label>
+  <input class="form-control mb-3" type="date" name="due_on" id="f_add_task_due_on" value="" />
+  <button class="btn btn-primary">Add task</button>
+</form>
+{% endif %}
+</details>
+{% endif %}
+
+<div class="dj-rows">
+  {% for r in rows %}
+  <article class="card card-body dj-tile">
+    <div class="dj-tile-top">
+      <span class="dj-tile-icon"><svg class="dj-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span>
+      <div class="dj-tile-titles">
+        <h3 class="dj-tile-title">{{ '' if r.title is none else r.title }}</h3>
+        <p class="dj-tile-sub">{{ r.assigned_to_label or r.assigned_to or '' }}</p>
+      </div>
+    </div>
+    <dl class="dj-facts">
+      <div><dt>Due on</dt><dd>{% set _d = r.due_on %}{% if _d is none %}{% elif _d.strftime is defined %}{{ _d.strftime('%d %b %Y') }}{% elif (_d | string) | length >= 10 and (_d | string)[4:5] == '-' %}{% set _s = _d | string %}{{ _s[8:10] }} {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(_s[5:7] | int) - 1] }} {{ _s[0:4] }}{% else %}{{ _d }}{% endif %}</dd></div>
+      <div><dt>Done</dt><dd>{{ 'Yes' if r.done else 'No' }}</dd></div>
+    </dl>
+
+  </article>
+  {% else %}
+  <div class="dj-empty"><svg class="dj-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><p>No tasks yet, split the housework</p></div>
+  {% endfor %}
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

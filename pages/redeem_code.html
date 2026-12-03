@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Redeem Gift Code{% endblock %}
+{% block content %}
+<div class="ds-narrow">
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Redeem Gift Code</h1>
+    <p class="dj-intro">Enter this month's gift code, each code works once per account.</p>
+  </div>
+</header>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/redeem_gift_code" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <h2 class="h6">Redeem gift code</h2>
+  <label class="form-label" for="f_redeem_gift_code_gift_code">Monthly gift code</label>
+  <select class="form-select mb-3" name="gift_code" id="f_redeem_gift_code_gift_code" required><option value="">Choose a monthly gift code</option>{% for c in choices.get('gift_code', []) %}<option value="{{ c.id }}">{{ c.label }}</option>{% endfor %}</select>
+  <button class="btn btn-primary">Redeem gift code</button>
+</form>
+{% endif %}
+</div>
+{% endblock %}

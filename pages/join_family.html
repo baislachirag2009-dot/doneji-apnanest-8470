@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Create or Join Family{% endblock %}
+{% block content %}
+<div class="ds-narrow">
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Create or Join Family</h1>
+    <p class="dj-intro">Start a new family or enter the code a family member shared with you.</p>
+  </div>
+</header>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/create_family" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <h2 class="h6">Create family</h2>
+  <label class="form-label" for="f_create_family_name">Family name</label>
+  <input class="form-control mb-3" type="text" name="name" id="f_create_family_name" value="" required />
+  <button class="btn btn-primary">Create family</button>
+</form>
+{% endif %}
+</div>
+{% endblock %}

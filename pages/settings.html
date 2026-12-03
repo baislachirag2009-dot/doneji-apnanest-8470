@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Settings and Privacy{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.2-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.4.6 4 2.4 4 5.2"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Settings and Privacy</h1>
+    <p class="dj-intro">Set your language and privacy the way you like.</p>
+  </div>
+</header>
+
+
+
+<div class="dj-cards">
+  {% for r in rows %}
+  <article class="card card-body dj-tile">
+    <div class="dj-tile-top">
+      <span class="dj-tile-icon"><svg class="dj-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.2-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.4.6 4 2.4 4 5.2"/></svg></span>
+      <div class="dj-tile-titles">
+        <h3 class="dj-tile-title">{{ (r.relation or '') | replace('_', ' ') | capitalize }}</h3>
+      </div>
+    </div>
+    <dl class="dj-facts">
+      <div><dt>Language</dt><dd>{{ (r.language or '') | replace('_', ' ') | capitalize }}</dd></div>
+      <div><dt>Private profile</dt><dd>{{ 'Yes' if r.private_profile else 'No' }}</dd></div>
+    </dl>
+    <div class="dj-actions">
+{% if user and user.role in ['family_member'] and r.member == user.id %}
+<form method="post" action="/do/update_language/{{ r.id }}" class="d-inline-block me-1 mb-1">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <label class="form-label" for="f_update_language_language_{{ r.id }}">Language</label>
+  <select class="form-select mb-3" name="language" id="f_update_language_language_{{ r.id }}"><option value=""></option><option value="English"{% if r and r.language == 'English' %} selected{% endif %}>English</option><option value="Hindi"{% if r and r.language == 'Hindi' %} selected{% endif %}>Hindi</option></select>
+  <label class="form-label" for="f_update_language_relation_{{ r.id }}">Relation</label>
+  <select class="form-select mb-3" name="relation" id="f_update_language_relation_{{ r.id }}" required><option value="child"{% if r and r.relation == 'child' %} selected{% endif %}>Child</option><option value="adult"{% if r and r.relation == 'adult' %} selected{% endif %}>Adult</option><option value="parent"{% if r and r.relation == 'parent' %} selected{% endif %}>Parent</option><option value="senior_citizen"{% if r and r.relation == 'senior_citizen' %} selected{% endif %}>Senior citizen</option></select>
+  <button class="btn btn-sm btn-outline-primary">Update language</button>
+</form>
+{% endif %}
+{% if user and user.role in ['family_member'] and r.member == user.id %}
+<form method="post" action="/do/update_privacy/{{ r.id }}" class="d-inline-block me-1 mb-1">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="private_profile" id="f_update_privacy_private_profile_{{ r.id }}" value="true"{% if r and r.private_profile %} checked{% endif %} /><label class="form-check-label" for="f_update_privacy_private_profile_{{ r.id }}">Private profile</label></div>
+  <label class="form-label" for="f_update_privacy_relation_{{ r.id }}">Relation</label>
+  <select class="form-select mb-3" name="relation" id="f_update_privacy_relation_{{ r.id }}" required><option value="child"{% if r and r.relation == 'child' %} selected{% endif %}>Child</option><option value="adult"{% if r and r.relation == 'adult' %} selected{% endif %}>Adult</option><option value="parent"{% if r and r.relation == 'parent' %} selected{% endif %}>Parent</option><option value="senior_citizen"{% if r and r.relation == 'senior_citizen' %} selected{% endif %}>Senior citizen</option></select>
+  <button class="btn btn-sm btn-outline-primary">Update privacy</button>
+</form>
+{% endif %}
+
+    </div>
+  </article>
+  {% else %}
+  <div class="dj-empty"><svg class="dj-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.2-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.4.6 4 2.4 4 5.2"/></svg><p>Nothing here yet.</p></div>
+  {% endfor %}
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

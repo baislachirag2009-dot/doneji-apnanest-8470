@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Birthday Reminders{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.2-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.4.6 4 2.4 4 5.2"/></svg></span><div>
+    <p class="eyebrow">Family member</p>
+    <h1 class="h4 mb-0">Birthday Reminders</h1>
+    <p class="dj-intro">Never miss a birthday in the family again.</p>
+  </div>
+</header>
+{% if parent %}<p class="text-muted">For: {{ parent.name }}</p>{% endif %}
+{% if user and user.role in ['family_member'] %}
+<details class="dj-add">
+<summary class="btn btn-primary">Add reminder</summary>
+{% if user and user.role in ['family_member'] %}
+<form method="post" action="/do/add_reminder" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" /><input type="hidden" name="family" value="{{ parent.id }}" />
+  <h2 class="h6">Add reminder</h2>
+  <label class="form-label" for="f_add_reminder_message">Message</label>
+  <input class="form-control mb-3" type="text" name="message" id="f_add_reminder_message" value="" required />
+  <label class="form-label" for="f_add_reminder_kind">Kind</label>
+  <select class="form-select mb-3" name="kind" id="f_add_reminder_kind"><option value=""></option><option value="reminder">Reminder</option><option value="notice">Notice</option></select>
+  <label class="form-label" for="f_add_reminder_remind_on">Remind on</label>
+  <input class="form-control mb-3" type="date" name="remind_on" id="f_add_reminder_remind_on" value="" />
+  <button class="btn btn-primary">Add reminder</button>
+</form>
+{% endif %}
+</details>
+{% endif %}
+
+<div class="dj-cards">
+  {% for r in rows %}
+  <article class="card card-body dj-tile">
+    <div class="dj-tile-top">
+      <span class="dj-tile-icon"><svg class="dj-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.2-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.4.6 4 2.4 4 5.2"/></svg></span>
+      <div class="dj-tile-titles">
+        <h3 class="dj-tile-title">{{ r.member_label or r.member or '' }}</h3>
+        <p class="dj-tile-sub">{{ (r.relation or '') | replace('_', ' ') | capitalize }}</p>
+      </div>
+    </div>
+    <dl class="dj-facts">
+      <div><dt>Birth date</dt><dd>{% set _d = r.birth_date %}{% if _d is none %}{% elif _d.strftime is defined %}{{ _d.strftime('%d %b %Y') }}{% elif (_d | string) | length >= 10 and (_d | string)[4:5] == '-' %}{% set _s = _d | string %}{{ _s[8:10] }} {{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(_s[5:7] | int) - 1] }} {{ _s[0:4] }}{% else %}{{ _d }}{% endif %}</dd></div>
+    </dl>
+    <div class="dj-actions">
+{% if user and user.role in ['family_member'] and r.member == user.id %}
+<form method="post" action="/do/join_family/{{ r.id }}" class="d-inline-block me-1 mb-1">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <label class="form-label" for="f_join_family_family_{{ r.id }}">Family</label>
+  <select class="form-select mb-3" name="family" id="f_join_family_family_{{ r.id }}" required><option value="">Choose a family</option>{% for c in choices.get('family', []) %}<option value="{{ c.id }}"{% if r and r.family == c.id %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+  <label class="form-label" for="f_join_family_relation_{{ r.id }}">Relation</label>
+  <select class="form-select mb-3" name="relation" id="f_join_family_relation_{{ r.id }}" required><option value="child"{% if r and r.relation == 'child' %} selected{% endif %}>Child</option><option value="adult"{% if r and r.relation == 'adult' %} selected{% endif %}>Adult</option><option value="parent"{% if r and r.relation == 'parent' %} selected{% endif %}>Parent</option><option value="senior_citizen"{% if r and r.relation == 'senior_citizen' %} selected{% endif %}>Senior citizen</option></select>
+  <label class="form-label" for="f_join_family_birth_date_{{ r.id }}">Birth date</label>
+  <input class="form-control mb-3" type="date" name="birth_date" id="f_join_family_birth_date_{{ r.id }}" value="{{ '' if not r or r.birth_date is none else r.birth_date }}" />
+  <button class="btn btn-sm btn-outline-primary">Join family</button>
+</form>
+{% endif %}
+
+    </div>
+  </article>
+  {% else %}
+  <div class="dj-empty"><svg class="dj-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3.2-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.4.6 4 2.4 4 5.2"/></svg><p>Nothing here yet.</p></div>
+  {% endfor %}
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

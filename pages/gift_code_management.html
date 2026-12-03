@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Monthly Gift Code Management{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <span class="dj-head-icon"><svg class="dj-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12"/></svg></span><div>
+    <p class="eyebrow">App owner</p>
+    <h1 class="h4 mb-0">Monthly Gift Code Management</h1>
+    <p class="dj-intro">Create one gift code each month and track redemptions.</p>
+  </div>
+</header>
+
+{% if user and user.role in ['app_owner'] %}
+<details class="dj-add">
+<summary class="btn btn-primary">Create code</summary>
+{% if user and user.role in ['app_owner'] %}
+<form method="post" action="/do/new_gift_code" class="card card-body mb-4">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <h2 class="h6">New gift code</h2>
+  <label class="form-label" for="f_new_gift_code_code">Code</label>
+  <input class="form-control mb-3" type="text" name="code" id="f_new_gift_code_code" value="" />
+  <label class="form-label" for="f_new_gift_code_month">Month</label>
+  <input class="form-control mb-3" type="month" name="month" id="f_new_gift_code_month" value="" required />
+  <button class="btn btn-primary">New gift code</button>
+</form>
+{% endif %}
+</details>
+{% endif %}
+
+<div class="dj-table">
+<table class="table table-hover align-middle">
+  <thead><tr><th>Code</th><th>Month</th><th></th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ '' if r.code is none else r.code }}</td>
+      <td>{% set _d = r.month %}{% if _d is none %}{% elif _d.strftime is defined %}{{ _d.strftime('%b %Y') }}{% elif (_d | string) | length >= 7 and (_d | string)[4:5] == '-' and (_d | string)[5:7].isdigit() and 1 <= ((_d | string)[5:7] | int) <= 12 %}{% set _s = _d | string %}{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(_s[5:7] | int) - 1] }} {{ _s[0:4] }}{% else %}{{ _d }}{% endif %}</td>
+      <td>
+{% if user and user.role in ['app_owner'] %}
+<form method="post" action="/do/edit_gift_code/{{ r.id }}" class="d-inline-block me-1 mb-1">
+  <input type="hidden" name="back" value="{{ request.path }}" />
+  <label class="form-label" for="f_edit_gift_code_code_{{ r.id }}">Code</label>
+  <input class="form-control mb-3" type="text" name="code" id="f_edit_gift_code_code_{{ r.id }}" value="{{ '' if not r or r.code is none else r.code }}" />
+  <label class="form-label" for="f_edit_gift_code_month_{{ r.id }}">Month</label>
+  <input class="form-control mb-3" type="month" name="month" id="f_edit_gift_code_month_{{ r.id }}" value="{{ r.month.strftime('%Y-%m') if r and r.month and r.month.strftime is defined else '' }}" required />
+  <button class="btn btn-sm btn-outline-primary">Edit gift code</button>
+</form>
+{% endif %}
+      </td>
+
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="text-muted">No gift codes created, add this month's code</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if prev_url or next_url %}
+<nav class="d-flex gap-2 my-3" aria-label="More rows">
+  {% if prev_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ prev_url }}">Newer</a>{% endif %}
+  {% if next_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ next_url }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

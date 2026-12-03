@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Welcome and Login{% endblock %}
+{% block content %}
+<header class="page-head dj-head">
+  <div>
+    <p class="eyebrow">ApnaNest</p>
+    <h1 class="h4 mb-0">Welcome and Login</h1>
+  </div>
+</header>
+{% if body.stats %}
+<div class="row g-3 mb-4">
+  {% for s in body.stats %}
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="h4 mb-0">{{ s.value }}</div><div class="text-muted small">{{ s.label }}</div></div></div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if body.rows %}
+<table class="table">
+  {% set cols = body.columns or (body.rows[0].keys() | list) %}
+  <thead><tr>{% for c in cols %}<th>{{ c | replace('_', ' ') | capitalize }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in body.rows %}<tr>{% for c in cols %}<td>{{ '' if row[c] is none else row[c] }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% if not body.stats and not body.rows %}
+<div class="dj-empty"><p>Nothing to show here yet.</p></div>
+{% endif %}
+{% endblock %}
